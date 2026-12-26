@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipsy · פיפסי — a tiny pet for your to-dos</title>
+<meta name="description" content="Pipsy is a small virtual pet that lives in your phone and helps you get things done. English and Hebrew. Everything stays on your device.">
+<meta property="og:title" content="Pipsy — a tiny pet for your to-dos">
+<meta property="og:description" content="Say a task, and your pet brings the reminder, offers a first step and celebrates with you.">
+<meta property="og:image" content="https://yprods.github.io/pipsy/img/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.png">
+<style>
+  :root {
+    --bg: #FFF6EC; --card: #FFFFFF; --ink: #3B2638; --soft: #7A5E6E;
+    --accent: #E8894A; --accent-ink: #FFFFFF; --tint: #FBE6D2; --line: #F0DCC8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Hebrew", Arial, sans-serif;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
+
+  header.top { position: sticky; top: 0; z-index: 5; background: rgba(255,246,236,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  nav.links { margin-inline-start: auto; display: flex; gap: 18px; align-items: center; font-size: 15px; }
+  nav.links a { text-decoration: none; color: var(--soft); }
+  nav.links a:hover { color: var(--ink); }
+  .lang { border: 1.5px solid var(--ink); background: transparent; color: var(--ink); border-radius: 999px; padding: 5px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+  .lang:hover { background: var(--ink); color: var(--bg); }
+
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 40px 0 30px; }
+  .hero h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.08; margin: 0 0 18px; letter-spacing: -.5px; }
+  .hero p.lead { font-size: 20px; color: var(--soft); margin: 0 0 26px; max-width: 32em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .badge { display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: #fff; border-radius: 14px; padding: 11px 18px; font-weight: 700; text-decoration: none; }
+  .badge small { display: block; font-weight: 500; font-size: 12px; opacity: .8; }
+  .ghost { padding: 11px 16px; border-radius: 14px; border: 1.5px solid var(--line); text-decoration: none; font-weight: 600; background: var(--card); }
+  .hero .shot { justify-self: center; width: auto; height: min(560px, 72vh, 142vw); aspect-ratio: 9/16; filter: drop-shadow(0 24px 40px rgba(59,38,56,.18)); border-radius: 22px; }
+
+  section { padding: 44px 0; }
+  h2 { font-size: clamp(26px, 3.6vw, 36px); margin: 0 0 10px; }
+  .sub { color: var(--soft); margin: 0 0 30px; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .feature { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+  .feature .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--tint); display: grid; place-items: center; font-size: 22px; margin-bottom: 12px; }
+  .feature h3 { margin: 0 0 6px; font-size: 18px; }
+  .feature p { margin: 0; color: var(--soft); font-size: 15.5px; }
+  .say { font-style: italic; color: var(--ink); }
+
+  .gallery { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 18px; }
+  .gallery img { flex: 0 0 auto; width: 230px; height: auto; aspect-ratio: 9/16; border-radius: 18px; scroll-snap-align: start; box-shadow: 0 10px 26px rgba(59,38,56,.12); background: var(--tint); }
+
+  .privacy { background: var(--ink); color: #fff; border-radius: 26px; padding: 36px; display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: center; }
+  .privacy .shield { font-size: 44px; }
+  .privacy h2 { color: #fff; }
+  .privacy p { margin: 0 0 10px; opacity: .9; }
+  .privacy a { color: #FFD3B0; font-weight: 700; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: s; }
+  .step { position: relative; padding: 22px 22px 22px 22px; background: var(--tint); border-radius: 20px; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; margin-bottom: 10px; }
+  .step h3 { margin: 0 0 4px; font-size: 18px; }
+  .step p { margin: 0; color: var(--soft); font-size: 15.5px; }
+
+  footer { border-top: 1px solid var(--line); margin-top: 30px; padding: 26px 0 40px; color: var(--soft); font-size: 14.5px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+  footer .sp { margin-inline-start: auto; }
+
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; text-align: center; padding-top: 34px; }
+    .hero p.lead { margin-inline: auto; }
+    .cta { justify-content: center; }
+    .features, .steps { grid-template-columns: 1fr 1fr; }
+    nav.links a.opt { display: none; }
+  }
+  @media (max-width: 560px) {
+    .features, .steps { grid-template-columns: 1fr; }
+    .privacy { grid-template-columns: 1fr; text-align: center; padding: 28px 22px; }
+    .gallery img { width: 200px; }
+    body { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.png" alt="" width="34" height="34"><span data-t="brand">Pipsy</span></a>
+    <nav class="links" aria-label="Main">
+      <a class="opt" href="#features" data-t="nav_features">Features</a>
+      <a class="opt" href="#screens" data-t="nav_screens">Screenshots</a>
+      <a href="https://yprods.github.io/pipsy-privacy/" data-t="nav_privacy">Privacy</a>
+      <button class="lang" id="lang" type="button" aria-label="עברית">עברית</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <div>
+      <h1 data-t="h1">A tiny pet that turns your to-dos into progress.</h1>
+      <p class="lead" data-t="lead">Pipsy lives in your phone, brings your reminders, offers a small first step, and celebrates with you when you finish. In English and Hebrew.</p>
+      <div class="cta">
+        <span class="badge" role="note"><span aria-hidden="true">▶</span><span><small data-t="badge_small">For Android</small><span data-t="badge">Coming soon to Google Play</span></span></span>
+        <a class="ghost" href="#features" data-t="see">See what it does</a>
+      </div>
+    </div>
+    <img class="shot" id="heroShot" src="img/en-1-pet.webp" width="540" height="960" alt="Pipsy app: your pet on the home screen with today's tasks">
+  </div>
+
+  <section id="features">
+    <h2 data-t="f_title">Made to help, never to nag</h2>
+    <p class="sub" data-t="f_sub">Everything you need to get through the day, with a friend at your side.</p>
+    <div class="features">
+      <div class="feature"><div class="ico" aria-hidden="true">🎙️</div><h3 data-t="f1h">Just say it</h3><p data-t="f1p">“Remind me tomorrow at 8 to finish my homework.” Pipsy understands English and Hebrew, and checks with you when something is unclear.</p></div>
+      <div class="feature"><div class="ico" aria-hidden="true">🐾</div><h3 data-t="f2h">Your pet brings the reminder</h3><p data-t="f2p">It shows up with the task, suggests a tiny first step, and celebrates with you when it's done.</p></div>
+      <div class="feature"><div class="ico" aria-hidden="true">🌙</div><h3 data-t="f3h">Gentle by design</h3><p data-t="f3p">You choose how persistent reminders are. Quiet hours, rest days and vacation mode are built in. Your pet never dies and never guilt-trips you.</p></div>
+      <div class="feature"><div class="ico" aria-hidden="true">⭐</div><h3 data-t="f4h">Grow together</h3><p data-t="f4p">Earn XP and coins, evolve your pet, and unlock outfits, toys and room decorations.</p></div>
+      <div class="feature"><div class="ico" aria-hidden="true">⏱️</div><h3 data-t="f5h">Focus with a friend</h3><p data-t="f5p">During a Pomodoro session your pet reads, studies or builds right next to you.</p></div>
+      <div class="feature"><div class="ico" aria-hidden="true">🎨</div><h3 data-t="f6h">Make it yours</h3><p data-t="f6p">9 creature types, plus colours, ears, tails, eyes and personalities. Your pet can even walk across your home screen.</p></div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <h2 data-t="s_title">Take a look</h2>
+    <p class="sub" data-t="s_sub">Swipe through the app.</p>
+    <div class="gallery" id="gallery" tabindex="0" aria-label="Screenshots"></div>
+  </section>
+
+  <section id="how">
+    <h2 data-t="h_title">How it works</h2>
+    <p class="sub" data-t="h_sub">Three steps, no account needed.</p>
+    <div class="steps">
+      <div class="step"><h3 data-t="s1h">Pick your pet</h3><p data-t="s1p">Choose a creature, name it and make it look the way you like.</p></div>
+      <div class="step"><h3 data-t="s2h">Tell it your tasks</h3><p data-t="s2p">Type or say them. Pipsy figures out the date, time and repeats.</p></div>
+      <div class="step"><h3 data-t="s3h">Get things done together</h3><p data-t="s3p">Your pet reminds you, keeps you company while you focus, and grows as you go.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="privacy">
+      <div class="shield" aria-hidden="true">🔒</div>
+      <div>
+        <h2 data-t="p_title">Private by default</h2>
+        <p data-t="p1">Your tasks, pet and history stay on your device. No account, no ads, no tracking. The microphone is used only while you press the mic button.</p>
+        <p><a href="https://yprods.github.io/pipsy-privacy/" data-t="p_link">Read the privacy policy</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-t="copy">© 2026 ColorDev</span>
+    <a href="https://yprods.github.io/pipsy-privacy/" data-t="nav_privacy">Privacy</a>
+    <a href="mailto:office@colordev.art" data-t="contact">Contact</a>
+    <span class="sp" data-t="foot">Made with care for people who need a gentle nudge.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const he = {
+    brand: "פיפסי",
+    nav_features: "מה יש בה", nav_screens: "צילומי מסך", nav_privacy: "פרטיות",
+    h1: "חיית מחמד קטנה שהופכת את המשימות שלך להתקדמות.",
+    lead: "פיפסי גרה בטלפון, מביאה לך את התזכורות, מציעה צעד ראשון קטן ושמחה איתך כשסיימת. בעברית ובאנגלית.",
+    badge_small: "לאנדרואיד", badge: "בקרוב ב-Google Play", see: "מה היא יודעת לעשות",
+    f_title: "כאן כדי לעזור, לא כדי לנדנד",
+    f_sub: "כל מה שצריך כדי לעבור את היום, עם חבר לצידך.",
+    f1h: "פשוט תגידו", f1p: "״כל יום ראשון תזכיר לי לסדר את החדר.״ פיפסי מבינה עברית ואנגלית, ושואלת אותך כשמשהו לא ברור.",
+    f2h: "החיה מביאה את התזכורת", f2p: "היא מגיעה עם המשימה, מציעה צעד ראשון קטן, ושמחה איתך כשסיימת.",
+    f3h: "עדינה מההתחלה", f3p: "אתם בוחרים כמה התזכורות יתעקשו. שעות שקט, ימי מנוחה ומצב חופשה כלולים. החיה אף פעם לא מתה ולא מייסרת אתכם ברגשות אשם.",
+    f4h: "גדלים ביחד", f4p: "צוברים נקודות ניסיון ומטבעות, מפתחים את החיה ופותחים בגדים, צעצועים וקישוטים לחדר.",
+    f5h: "מתרכזים עם חבר", f5p: "בזמן סשן פומודורו החיה קוראת, לומדת או בונה ממש לידך.",
+    f6h: "בדיוק כמו שאתם רוצים", f6p: "9 סוגי יצורים, וגם צבעים, אוזניים, זנבות, עיניים ואופי. החיה יכולה אפילו לטייל על מסך הבית.",
+    s_title: "הצצה לאפליקציה", s_sub: "גוללים הצידה.",
+    h_title: "איך זה עובד", h_sub: "שלושה צעדים, בלי חשבון.",
+    s1h: "בוחרים חיה", s1p: "בוחרים יצור, נותנים לו שם ומעצבים אותו כמו שאוהבים.",
+    s2h: "מספרים לה מה צריך לעשות", s2p: "מקלידים או אומרים. פיפסי מבינה את התאריך, השעה והחזרות.",
+    s3h: "עושים את זה ביחד", s3p: "החיה מזכירה, עושה לך חברה בזמן ריכוז, וגדלה איתך בדרך.",
+    p_title: "פרטיות כברירת מחדל",
+    p1: "המשימות, החיה וההיסטוריה נשארות במכשיר שלך. בלי חשבון, בלי פרסומות ובלי מעקב. המיקרופון פועל רק כשלוחצים על כפתור המיקרופון.",
+    p_link: "למדיניות הפרטיות",
+    copy: "© 2026 ColorDev", contact: "יצירת קשר",
+    foot: "נבנה באהבה בשביל מי שצריך דחיפה עדינה."
+  };
+  const alts = {
+    en: ["Your pet on the home screen with today's tasks", "Task list with subtasks and priorities", "Focus timer with your pet", "Insights about your productive hours", "Pet studio: colours, ears and outfits"],
+    he: ["החיה במסך הבית עם המשימות של היום", "רשימת משימות עם תתי־משימות ועדיפויות", "טיימר ריכוז עם החיה", "תובנות על השעות הפרודוקטיביות", "סטודיו: צבעים, אוזניים ובגדים"]
+  };
+  const names = ["1-pet", "2-tasks", "3-focus", "4-insights", "5-studio"];
+  const en = {};
+  document.querySelectorAll("[data-t]").forEach(el => { en[el.dataset.t] = el.textContent; });
+  const gallery = document.getElementById("gallery");
+  const hero = document.getElementById("heroShot");
+  const btn = document.getElementById("lang");
+  const titles = { en: document.title, he: "פיפסי · Pipsy — חיית מחמד קטנה למשימות שלך" };
+
+  function apply(lang) {
+    const dict = lang === "he" ? he : en;
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+    document.title = titles[lang];
+    document.querySelectorAll("[data-t]").forEach(el => { if (dict[el.dataset.t]) el.textContent = dict[el.dataset.t]; });
+    gallery.innerHTML = names.map((n, i) =>
+      `<img src="img/${lang}-${n}.webp" width="540" height="960" loading="lazy" alt="${alts[lang][i]}">`).join("");
+    gallery.setAttribute("aria-label", lang === "he" ? "צילומי מסך" : "Screenshots");
+    hero.src = `img/${lang}-1-pet.webp`;
+    hero.alt = alts[lang][0];
+    btn.textContent = lang === "he" ? "English" : "עברית";
+    btn.setAttribute("aria-label", btn.textContent);
+    btn.lang = lang === "he" ? "en" : "he";
+  }
+
+  const fromHash = location.hash === "#he" ? "he" : location.hash === "#en" ? "en" : null;
+  let lang = fromHash || ((navigator.language || "").toLowerCase().startsWith("he") ? "he" : "en");
+  apply(lang);
+  btn.addEventListener("click", () => {
+    lang = lang === "he" ? "en" : "he";
+    apply(lang);
+    history.replaceState(null, "", "#" + lang);
+  });
+})();
+</script>
+</body>
+</html>
